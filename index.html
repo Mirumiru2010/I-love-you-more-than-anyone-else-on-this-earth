@@ -1,0 +1,1438 @@
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MY ToDo Diary ✦</title>
+
+  <style>
+    /* ==================================
+       基本設定：白い紙と黒インク、青
+    ================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ink: #17191c;
+      --blue: #6689ad;
+      --light-blue: #dce8f1;
+      --paper: #fffefa;
+      --gray: #777b80;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 25px 12px 45px;
+      color: var(--ink);
+      font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+      background-color: #e9e8e3;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent 0,
+          transparent 28px,
+          rgba(40, 45, 50, .09) 29px
+        ),
+        radial-gradient(#aaa 0.6px, transparent 0.8px);
+      background-size: 100% 29px, 12px 12px;
+      overflow-x: hidden;
+    }
+
+    /* ==================================
+       ページ本体
+    ================================== */
+    .container {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      max-width: 490px;
+      margin: 0 auto;
+      padding: 25px 20px 30px;
+      overflow: hidden;
+      background-color: var(--paper);
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent 0,
+          transparent 30px,
+          rgba(105, 135, 165, .13) 31px
+        ),
+        radial-gradient(rgba(40, 40, 40, .10) .6px, transparent .8px);
+      background-size: 100% 31px, 13px 13px;
+      border: 2px solid #222;
+      box-shadow:
+        5px 6px 0 rgba(20, 25, 30, .15),
+        0 0 0 5px rgba(255,255,255,.7),
+        0 15px 35px rgba(0,0,0,.17);
+    }
+
+    /* ノート上部の穴 */
+    .container::before {
+      content: "";
+      position: absolute;
+      z-index: 5;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 15px;
+      background:
+        radial-gradient(
+          circle at 9px 7px,
+          #303236 0 3px,
+          transparent 3.5px
+        );
+      background-size: 25px 15px;
+      pointer-events: none;
+    }
+
+    /* ==================================
+       手描きイラストの背景レイヤー
+    ================================== */
+    .art-layer {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .art-layer svg {
+      position: absolute;
+      overflow: visible;
+    }
+
+    .ink-art {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .blue-art {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .thin-art {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .filled-art {
+      fill: var(--ink);
+      stroke: var(--ink);
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+    }
+
+    /* 星 */
+    .star-one {
+      width: 145px;
+      top: 2%;
+      left: -20px;
+      transform: rotate(-12deg);
+    }
+
+    .star-two {
+      width: 105px;
+      top: 26%;
+      right: -10px;
+      transform: rotate(13deg);
+    }
+
+    .star-three {
+      width: 125px;
+      top: 54%;
+      left: -17px;
+      transform: rotate(9deg);
+    }
+
+    .star-four {
+      width: 115px;
+      bottom: 3%;
+      right: -15px;
+      transform: rotate(-12deg);
+    }
+
+    /* 蝶 */
+    .butterfly-one {
+      width: 100px;
+      top: 14%;
+      right: 5%;
+      transform: rotate(12deg);
+    }
+
+    .butterfly-two {
+      width: 82px;
+      top: 43%;
+      left: 4%;
+      transform: rotate(-12deg);
+    }
+
+    .butterfly-three {
+      width: 95px;
+      bottom: 16%;
+      left: 43%;
+      transform: rotate(15deg);
+    }
+
+    /* 惑星 */
+    .planet-one {
+      width: 135px;
+      top: 20%;
+      left: -22px;
+      transform: rotate(-15deg);
+    }
+
+    /* 月 */
+    .moon-one {
+      width: 85px;
+      top: 37%;
+      right: 3%;
+    }
+
+    /* 音符 */
+    .music-one {
+      width: 65px;
+      top: 34%;
+      left: 36%;
+    }
+
+    .music-two {
+      width: 60px;
+      bottom: 24%;
+      right: 10%;
+    }
+
+    /* 十字架 */
+    .cross-one {
+      width: 85px;
+      top: 49%;
+      right: 22%;
+      transform: rotate(-10deg);
+    }
+
+    .cross-two {
+      width: 70px;
+      bottom: 5%;
+      left: 8%;
+      transform: rotate(12deg);
+    }
+
+    /* リボン */
+    .ribbon-one {
+      width: 75px;
+      top: 7%;
+      left: 52%;
+    }
+
+    .ribbon-two {
+      width: 70px;
+      bottom: 34%;
+      right: 3%;
+    }
+
+    /* ぐるぐる模様 */
+    .swirl-one {
+      width: 85px;
+      top: 31%;
+      left: 16%;
+    }
+
+    .swirl-two {
+      width: 75px;
+      bottom: 12%;
+      right: 31%;
+    }
+
+    /* 小さな装飾 */
+    .tiny-stars {
+      position: absolute;
+      color: var(--ink);
+      font-family: Georgia, serif;
+      font-size: 29px;
+      text-shadow: 2px 2px 0 var(--light-blue);
+      line-height: 1;
+    }
+
+    .tiny-stars.one {
+      top: 8%;
+      left: 42%;
+    }
+
+    .tiny-stars.two {
+      top: 17%;
+      left: 72%;
+      font-size: 22px;
+    }
+
+    .tiny-stars.three {
+      top: 36%;
+      left: 8%;
+      font-size: 24px;
+    }
+
+    .tiny-stars.four {
+      top: 45%;
+      right: 10%;
+      font-size: 25px;
+    }
+
+    .tiny-stars.five {
+      top: 63%;
+      left: 28%;
+      font-size: 32px;
+    }
+
+    .tiny-stars.six {
+      bottom: 19%;
+      right: 24%;
+      font-size: 24px;
+    }
+
+    .tiny-stars.seven {
+      bottom: 5%;
+      left: 58%;
+      font-size: 27px;
+    }
+
+    .tiny-stars.eight {
+      top: 72%;
+      left: 5%;
+      font-size: 23px;
+    }
+
+    /* ==================================
+       女の子のイラスト
+    ================================== */
+    .girl-art {
+      position: absolute;
+      width: 205px;
+      height: 250px;
+      top: 64%;
+      right: -12px;
+      transform: rotate(3deg);
+      overflow: visible;
+    }
+
+    .girl-outline {
+      fill: #fffefa;
+      stroke: #17191c;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .girl-blue {
+      fill: none;
+      stroke: #6689ad;
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .girl-detail {
+      fill: none;
+      stroke: #17191c;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+    }
+
+    .girl-dark {
+      fill: #17191c;
+      stroke: #17191c;
+      stroke-width: 1;
+    }
+
+    /* ==================================
+       コンテンツ
+    ================================== */
+    .content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ==================================
+       タイトル
+    ================================== */
+    .title-area {
+      text-align: center;
+      margin: 20px 0 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(29px, 8vw, 39px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #17191c;
+      text-shadow:
+        2px 2px 0 #fff,
+        3px 3px 0 #6689ad,
+        5px 5px 0 rgba(0,0,0,.18);
+    }
+
+    .subtitle {
+      margin: 9px 0 0;
+      font-family: Georgia, serif;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: #596f85;
+    }
+
+    .title-decoration {
+      margin-top: 12px;
+      font-size: 25px;
+      letter-spacing: 7px;
+      color: #17191c;
+      text-shadow: 2px 2px 0 #9eb5cb;
+    }
+
+    /* ==================================
+       区切り線
+    ================================== */
+    .silver-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 19px 0;
+      color: #17191c;
+      font-size: 19px;
+      text-shadow: 2px 2px 0 #a5bfd7;
+    }
+
+    .silver-line::before,
+    .silver-line::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: repeating-linear-gradient(
+        90deg,
+        #17191c 0 5px,
+        transparent 5px 9px,
+        #6689ad 9px 13px
+      );
+    }
+
+    /* ==================================
+       カレンダー
+    ================================== */
+    .calendar-section {
+      position: relative;
+      padding: 15px 13px 17px;
+      border: 1.5px solid #25282b;
+      background: rgba(255,254,250,.94);
+      box-shadow:
+        3px 3px 0 rgba(102,137,173,.35),
+        inset 0 0 0 3px rgba(220,232,241,.55);
+    }
+
+    .calendar-section::before {
+      content: "✧";
+      position: absolute;
+      top: -18px;
+      right: 7px;
+      font-size: 31px;
+      color: #17191c;
+      text-shadow: 2px 2px 0 #6689ad;
+    }
+
+    .calendar-section::after {
+      content: "☆";
+      position: absolute;
+      bottom: -18px;
+      left: 5px;
+      font-size: 29px;
+      color: #17191c;
+      text-shadow: 2px 2px 0 #6689ad;
+    }
+
+    .calendar-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .calendar-heading h2 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: 20px;
+      letter-spacing: 2px;
+    }
+
+    .month-button {
+      width: 34px;
+      height: 34px;
+      border: 1px solid #333;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fff, #dce8f1);
+      color: #17191c;
+      font-size: 19px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #6689ad;
+      transition: transform .2s;
+    }
+
+    .month-button:hover {
+      transform: scale(1.1) rotate(-5deg);
+    }
+
+    .weekdays,
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+    }
+
+    .weekdays {
+      margin-bottom: 7px;
+      font-family: Georgia, serif;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .weekdays span:first-child {
+      color: #6689ad;
+    }
+
+    .weekdays span:last-child {
+      color: #6689ad;
+    }
+
+    .calendar-day {
+      position: relative;
+      min-width: 0;
+      min-height: 38px;
+      margin: 2px;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      background: transparent;
+      color: #25282b;
+      font-family: Georgia, serif;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+
+    .calendar-day:hover {
+      background: #dce8f1;
+      transform: scale(1.08);
+    }
+
+    .calendar-day.today {
+      border: 1px solid #6689ad;
+      font-weight: bold;
+    }
+
+    .calendar-day.selected {
+      color: white;
+      background: #25282b;
+      border: 1px solid #25282b;
+      box-shadow: 2px 2px 0 #6689ad;
+    }
+
+    .calendar-day.empty {
+      pointer-events: none;
+    }
+
+    .task-mark {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #6689ad;
+    }
+
+    .calendar-day.selected .task-mark {
+      background: white;
+    }
+
+    .selected-date {
+      text-align: center;
+      margin: 14px 0 0;
+      font-family: Georgia, serif;
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: #526c86;
+    }
+
+    /* ==================================
+       ToDo入力
+    ================================== */
+    .todo-section {
+      margin-top: 20px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-family: Georgia, serif;
+      font-size: 19px;
+      letter-spacing: 1px;
+    }
+
+    .section-heading span {
+      font-size: 21px;
+      color: #6689ad;
+      text-shadow: 1px 1px 0 #17191c;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    #todoInput {
+      flex: 1;
+      min-width: 0;
+      height: 43px;
+      padding: 0 12px;
+      border: 1px solid #555;
+      border-radius: 3px;
+      outline: none;
+      background: rgba(255,255,255,.96);
+      color: #222;
+      font-size: 14px;
+      box-shadow: 2px 2px 0 #b5c9dc;
+    }
+
+    #todoInput:focus {
+      border-color: #6689ad;
+      box-shadow: 0 0 0 3px rgba(102,137,173,.2);
+    }
+
+    #todoInput::placeholder {
+      color: #9aa6b1;
+    }
+
+    .add-button {
+      min-width: 78px;
+      padding: 0 12px;
+      border: 1px solid #25282b;
+      border-radius: 3px;
+      background: linear-gradient(145deg, #fff, #dce8f1);
+      color: #17191c;
+      font-family: Georgia, serif;
+      font-weight: bold;
+      font-size: 13px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #6689ad;
+      transition: transform .2s;
+    }
+
+    .add-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .add-button:active {
+      transform: translateY(1px);
+    }
+
+    /* ==================================
+       タスク一覧
+    ================================== */
+    #todoList {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 45px;
+      padding: 8px 7px;
+      border-bottom: 1px dashed #8c9eaf;
+      background: rgba(255,255,255,.75);
+    }
+
+    .todo-checkbox {
+      flex-shrink: 0;
+      width: 19px;
+      height: 19px;
+      accent-color: #6689ad;
+      cursor: pointer;
+    }
+
+    .todo-text {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .todo-item.completed .todo-text {
+      color: #999;
+      text-decoration: line-through;
+    }
+
+    .delete-button {
+      flex-shrink: 0;
+      padding: 6px 9px;
+      border: 1px solid #9baaba;
+      border-radius: 3px;
+      background: #edf3f8;
+      color: #394c5e;
+      font-family: Georgia, serif;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .delete-button:hover {
+      background: #dce8f1;
+    }
+
+    .empty-message {
+      padding: 20px 5px;
+      text-align: center;
+      color: #71869b;
+      font-family: Georgia, serif;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .task-count {
+      margin-top: 14px;
+      text-align: right;
+      color: #526c86;
+      font-family: Georgia, serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    /* ==================================
+       下部装飾
+    ================================== */
+    .bottom-decoration {
+      margin-top: 27px;
+      text-align: center;
+      color: #17191c;
+      font-family: Georgia, serif;
+      font-size: 25px;
+      letter-spacing: 8px;
+      text-shadow: 2px 2px 0 #9eb5cb;
+    }
+
+    .footer-text {
+      margin-top: 10px;
+      text-align: center;
+      font-family: Georgia, serif;
+      color: #71869b;
+      font-size: 10px;
+      letter-spacing: 3px;
+    }
+
+    /* フォーカス表示 */
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #6689ad;
+      outline-offset: 3px;
+    }
+
+    /* スマートフォン対応 */
+    @media (max-width: 380px) {
+      body {
+        padding: 15px 9px 30px;
+      }
+
+      .container {
+        padding: 22px 14px 25px;
+      }
+
+      .calendar-day {
+        min-height: 34px;
+        margin: 1px;
+      }
+
+      .input-area {
+        gap: 5px;
+      }
+
+      .add-button {
+        min-width: 68px;
+        padding: 0 7px;
+      }
+
+      .girl-art {
+        width: 170px;
+        right: -18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <!-- ==================================
+         手描きのイラスト・柄
+    ================================== -->
+    <div class="art-layer" aria-hidden="true">
+
+      <!-- 大きな星 -->
+      <svg class="star-one" viewBox="0 0 150 150">
+        <path class="blue-art" d="M75 5 L91 53 L143 53 L101 84 L117 137 L75 105 L32 137 L49 84 L7 53 L59 53 Z"/>
+        <path class="ink-art" d="M75 9 L91 55 L139 55 L101 84 L115 132 L75 104 L35 132 L49 84 L11 55 L59 55 Z"/>
+        <path class="thin-art" d="M75 24 L85 61 L123 61 L93 83 L104 117 L75 97 L45 117 L57 83 L27 61 L64 61 Z"/>
+        <path class="thin-art" d="M75 35 L75 95 M48 61 L102 83"/>
+      </svg>
+
+      <svg class="star-two" viewBox="0 0 120 120">
+        <path class="blue-art" d="M60 4 L72 43 L115 43 L80 69 L93 112 L60 86 L27 112 L40 69 L5 43 L48 43 Z"/>
+        <path class="ink-art" d="M60 8 L72 46 L110 46 L80 69 L91 106 L60 84 L29 106 L40 69 L10 46 L48 46 Z"/>
+      </svg>
+
+      <svg class="star-three" viewBox="0 0 130 130">
+        <path class="blue-art" d="M65 5 L78 45 L123 45 L87 73 L101 119 L65 91 L29 119 L43 73 L7 45 L52 45 Z"/>
+        <path class="ink-art" d="M65 9 L78 49 L118 49 L87 73 L98 113 L65 89 L32 113 L43 73 L12 49 L52 49 Z"/>
+        <path class="thin-art" d="M65 23 L65 88 M28 50 L103 73"/>
+      </svg>
+
+      <svg class="star-four" viewBox="0 0 120 120">
+        <path class="blue-art" d="M60 4 L72 43 L115 43 L80 69 L93 112 L60 86 L27 112 L40 69 L5 43 L48 43 Z"/>
+        <path class="ink-art" d="M60 8 L72 46 L110 46 L80 69 L91 106 L60 84 L29 106 L40 69 L10 46 L48 46 Z"/>
+      </svg>
+
+      <!-- 蝶 -->
+      <svg class="butterfly-one" viewBox="0 0 120 100">
+        <path class="blue-art" d="M60 49 C30 1 3 15 13 43 C18 59 37 63 57 52 C33 79 43 100 57 84 C64 75 63 61 60 51 C81 17 112 13 109 42 C106 61 82 64 63 53 C89 80 76 99 62 84"/>
+        <path class="ink-art" d="M60 49 C30 1 3 15 13 43 C18 59 37 63 57 52 C33 79 43 100 57 84 C64 75 63 61 60 51 C81 17 112 13 109 42 C106 61 82 64 63 53 C89 80 76 99 62 84"/>
+        <path class="ink-art" d="M59 47 Q52 28 46 22 M62 47 Q70 28 78 21 M60 43 L61 75"/>
+        <path class="thin-art" d="M47 33 Q29 22 22 34 M77 33 Q94 21 100 34"/>
+      </svg>
+
+      <svg class="butterfly-two" viewBox="0 0 120 100">
+        <path class="ink-art" d="M60 49 C30 1 3 15 13 43 C18 59 37 63 57 52 C33 79 43 100 57 84 C64 75 63 61 60 51 C81 17 112 13 109 42 C106 61 82 64 63 53 C89 80 76 99 62 84"/>
+        <path class="blue-art" d="M60 49 Q34 10 13 43 M60 49 Q88 10 109 42"/>
+        <path class="ink-art" d="M59 47 Q52 28 46 22 M62 47 Q70 28 78 21 M60 43 L61 75"/>
+      </svg>
+
+      <svg class="butterfly-three" viewBox="0 0 120 100">
+        <path class="blue-art" d="M60 49 C30 1 3 15 13 43 C18 59 37 63 57 52 C33 79 43 100 57 84 C64 75 63 61 60 51 C81 17 112 13 109 42 C106 61 82 64 63 53 C89 80 76 99 62 84"/>
+        <path class="ink-art" d="M60 49 C30 1 3 15 13 43 C18 59 37 63 57 52 C33 79 43 100 57 84 C64 75 63 61 60 51 C81 17 112 13 109 42 C106 61 82 64 63 53 C89 80 76 99 62 84"/>
+        <path class="ink-art" d="M59 47 Q52 28 46 22 M62 47 Q70 28 78 21 M60 43 L61 75"/>
+      </svg>
+
+      <!-- 惑星 -->
+      <svg class="planet-one" viewBox="0 0 150 130">
+        <circle class="blue-art" cx="72" cy="57" r="38"/>
+        <circle class="ink-art" cx="72" cy="57" r="38"/>
+        <path class="ink-art" d="M20 66 Q73 17 130 45 Q145 52 137 62 Q82 42 15 82 Q3 86 9 74 Z"/>
+        <path class="thin-art" d="M43 29 Q62 16 83 22 M49 89 Q76 100 98 84"/>
+        <path class="thin-art" d="M65 40 Q72 34 82 39"/>
+      </svg>
+
+      <!-- 月 -->
+      <svg class="moon-one" viewBox="0 0 100 100">
+        <path class="blue-art" d="M66 9 C28 10 11 57 40 81 C55 94 79 82 89 66 C59 77 37 53 42 31 C45 19 54 12 66 9 Z"/>
+        <path class="ink-art" d="M66 9 C28 10 11 57 40 81 C55 94 79 82 89 66 C59 77 37 53 42 31 C45 19 54 12 66 9 Z"/>
+        <path class="thin-art" d="M25 49 Q29 34 40 27"/>
+      </svg>
+
+      <!-- 音符 -->
+      <svg class="music-one" viewBox="0 0 80 100">
+        <path class="ink-art" d="M48 12 L48 70 Q48 88 29 84 Q15 80 26 68 Q35 59 48 66"/>
+        <path class="ink-art" d="M48 12 L68 7 L68 20 L48 25"/>
+        <path class="blue-art" d="M48 12 L48 70"/>
+        <path class="thin-art" d="M11 24 Q22 12 30 24 Q39 36 25 45"/>
+      </svg>
+
+      <svg class="music-two" viewBox="0 0 80 100">
+        <path class="ink-art" d="M48 12 L48 70 Q48 88 29 84 Q15 80 26 68 Q35 59 48 66"/>
+        <path class="ink-art" d="M48 12 L68 7 L68 20 L48 25"/>
+      </svg>
+
+      <!-- 十字架 -->
+      <svg class="cross-one" viewBox="0 0 100 120">
+        <path class="blue-art" d="M42 5 L59 5 L59 43 L91 43 L91 61 L59 61 L59 109 L42 109 L42 61 L9 61 L9 43 L42 43 Z"/>
+        <path class="ink-art" d="M44 8 L57 8 L57 45 L88 45 L88 58 L57 58 L57 106 L44 106 L44 58 L12 58 L12 45 L44 45 Z"/>
+        <path class="thin-art" d="M50 17 L50 97 M20 51 L80 51"/>
+      </svg>
+
+      <svg class="cross-two" viewBox="0 0 100 120">
+        <path class="ink-art" d="M44 8 L57 8 L57 45 L88 45 L88 58 L57 58 L57 106 L44 106 L44 58 L12 58 L12 45 L44 45 Z"/>
+        <path class="blue-art" d="M50 8 L50 106 M12 51 L88 51"/>
+      </svg>
+
+      <!-- リボン -->
+      <svg class="ribbon-one" viewBox="0 0 100 100">
+        <path class="ink-art" d="M50 44 C20 5 5 24 20 42 L45 53 L50 44 L55 53 L80 42 C95 24 80 5 50 44 Z"/>
+        <path class="blue-art" d="M50 44 Q25 8 20 42 M50 44 Q75 8 80 42"/>
+        <path class="ink-art" d="M45 53 L34 87 L51 74 L56 94 L55 53"/>
+        <path class="ink-art" d="M50 44 L50 54"/>
+      </svg>
+
+      <svg class="ribbon-two" viewBox="0 0 100 100">
+        <path class="ink-art" d="M50 44 C20 5 5 24 20 42 L45 53 L50 44 L55 53 L80 42 C95 24 80 5 50 44 Z"/>
+        <path class="blue-art" d="M50 44 Q25 8 20 42 M50 44 Q75 8 80 42"/>
+        <path class="ink-art" d="M45 53 L34 87 L51 74 L56 94 L55 53"/>
+      </svg>
+
+      <!-- 渦巻き星 -->
+      <svg class="swirl-one" viewBox="0 0 100 100">
+        <path class="blue-art" d="M50 5 L63 34 L94 25 L72 50 L94 75 L62 65 L50 96 L38 65 L6 75 L28 50 L6 25 L38 34 Z"/>
+        <path class="ink-art" d="M50 5 L63 34 L94 25 L72 50 L94 75 L62 65 L50 96 L38 65 L6 75 L28 50 L6 25 L38 34 Z"/>
+        <path class="ink-art" d="M50 50 C64 37 78 53 64 64 C49 77 31 60 42 45 C53 30 76 40 72 57"/>
+      </svg>
+
+      <svg class="swirl-two" viewBox="0 0 100 100">
+        <circle class="ink-art" cx="50" cy="50" r="42"/>
+        <circle class="blue-art" cx="50" cy="50" r="35"/>
+        <path class="ink-art" d="M50 50 C62 37 75 52 63 64 C50 77 32 61 43 46 C54 31 76 40 72 57"/>
+      </svg>
+
+      <!-- 小さな星 -->
+      <span class="tiny-stars one">✦</span>
+      <span class="tiny-stars two">✧</span>
+      <span class="tiny-stars three">＋</span>
+      <span class="tiny-stars four">✶</span>
+      <span class="tiny-stars five">☆</span>
+      <span class="tiny-stars six">✧</span>
+      <span class="tiny-stars seven">✦</span>
+      <span class="tiny-stars eight">✧</span>
+
+      <!-- 女の子の手描きイラスト -->
+      <svg class="girl-art" viewBox="0 0 230 270">
+        <!-- 青い外側の線 -->
+        <path class="girl-blue"
+          d="M49 99 Q21 62 43 31 Q56 4 111 9 Q167 1 185 48 Q201 81 178 113 Q204 142 194 191 Q184 228 147 245 L65 245 Q29 224 30 184 Q17 140 49 99 Z"/>
+
+        <!-- 髪の後ろ -->
+        <path class="girl-outline"
+          d="M48 92 Q17 52 51 24 Q78 -3 126 13 Q176 1 190 45 Q211 74 177 117 Q192 154 182 201 L159 236 L53 239 Q26 211 31 168 Q17 126 48 92 Z"/>
+
+        <!-- 顔 -->
+        <path class="girl-outline"
+          d="M53 77 Q53 34 105 31 Q155 28 171 75 Q181 125 150 162 Q126 190 91 169 Q55 147 53 77 Z"/>
+
+        <!-- 前髪 -->
+        <path class="girl-outline"
+          d="M48 88 Q34 39 77 22 Q117 0 160 29 Q184 47 178 83 Q162 65 147 52 Q134 76 111 80 Q85 89 70 74 Q66 91 49 111 Z"/>
+
+        <!-- 前髪の細い線 -->
+        <path class="girl-detail"
+          d="M75 28 Q67 60 80 87 M96 22 Q91 54 103 79 M120 23 Q117 48 132 68 M146 32 Q143 53 160 71"/>
+
+        <!-- 顔の目 -->
+        <path class="girl-detail"
+          d="M72 112 Q86 98 100 112 Q86 124 72 112 Z"/>
+        <path class="girl-detail"
+          d="M126 112 Q141 98 155 111 Q142 124 126 112 Z"/>
+
+        <path class="girl-dark" d="M80 108 Q87 103 95 110 L91 118 Q84 119 80 108 Z"/>
+        <path class="girl-dark" d="M134 108 Q142 103 150 109 L146 118 Q139 119 134 108 Z"/>
+
+        <!-- まつげ -->
+        <path class="girl-detail" d="M74 106 L68 100 M83 103 L81 96 M129 103 L127 96 M151 105 L158 99"/>
+
+        <!-- 鼻と口 -->
+        <path class="girl-detail" d="M113 120 L109 132 L115 133"/>
+        <path class="girl-detail" d="M100 146 Q113 155 127 145"/>
+
+        <!-- 頬 -->
+        <path class="girl-detail" d="M65 131 L78 135 M145 135 L159 130"/>
+
+        <!-- 首 -->
+        <path class="girl-outline" d="M91 164 L89 188 Q111 204 133 185 L128 160"/>
+
+        <!-- リボン -->
+        <path class="girl-outline"
+          d="M105 42 Q83 19 68 35 Q62 51 98 55 L108 48 L116 55 Q151 53 147 35 Q134 19 111 43 Z"/>
+        <path class="girl-blue"
+          d="M108 45 Q81 23 68 35 M113 47 Q136 23 147 35"/>
+        <path class="girl-detail" d="M107 44 L108 57"/>
+
+        <!-- 服 -->
+        <path class="girl-outline"
+          d="M89 183 Q69 183 50 201 Q31 222 25 260 L193 260 Q183 211 159 197 Q145 187 130 183 Q110 201 89 183 Z"/>
+
+        <!-- 襟 -->
+        <path class="girl-outline"
+          d="M89 185 L109 211 L132 185 L144 202 L113 231 L77 201 Z"/>
+
+        <!-- 胸元のリボン -->
+        <path class="girl-outline"
+          d="M109 210 L91 222 L104 229 L109 216 L120 231 L136 220 L113 210 Z"/>
+        <path class="girl-blue" d="M109 213 L109 225"/>
+
+        <!-- 髪の毛の先 -->
+        <path class="girl-outline"
+          d="M49 82 Q24 118 43 160 Q47 180 28 205 Q64 196 67 160"/>
+        <path class="girl-outline"
+          d="M169 78 Q196 120 174 161 Q166 184 188 206 Q148 198 151 157"/>
+
+        <!-- 髪のハッチング -->
+        <path class="girl-detail"
+          d="M47 52 L58 38 M53 65 L68 42 M163 48 L174 66 M158 60 L169 78 M39 157 L51 177 M174 156 L164 179"/>
+
+        <!-- 星の髪飾り -->
+        <path class="girl-outline" d="M151 65 L156 53 L161 65 L174 67 L164 75 L167 88 L156 81 L145 88 L148 75 L138 67 Z"/>
+        <path class="girl-blue" d="M156 55 L156 80"/>
+      </svg>
+
+    </div>
+
+    <!-- ==================================
+         操作できるコンテンツ
+    ================================== -->
+    <div class="content">
+
+      <header class="title-area">
+        <h1>MY ToDo List</h1>
+        <p class="subtitle">MY LITTLE DAILY DIARY</p>
+        <div class="title-decoration" aria-hidden="true">
+          ☆ ✧ ♡ ✧ ☆
+        </div>
+      </header>
+
+      <div class="silver-line" aria-hidden="true">✦</div>
+
+      <!-- カレンダー -->
+      <section class="calendar-section" aria-label="カレンダー">
+
+        <div class="calendar-heading">
+          <button
+            class="month-button"
+            id="prevMonth"
+            type="button"
+            aria-label="前の月"
+          >‹</button>
+
+          <h2 id="monthTitle"></h2>
+
+          <button
+            class="month-button"
+            id="nextMonth"
+            type="button"
+            aria-label="次の月"
+          >›</button>
+        </div>
+
+        <div class="weekdays" aria-hidden="true">
+          <span>Sun</span>
+          <span>Mon</span>
+          <span>Tue</span>
+          <span>Wed</span>
+          <span>Thu</span>
+          <span>Fri</span>
+          <span>Sat</span>
+        </div>
+
+        <div
+          class="calendar-days"
+          id="calendarDays"
+          aria-label="日付"
+        ></div>
+
+        <p class="selected-date" id="selectedDate"></p>
+      </section>
+
+      <div class="silver-line" aria-hidden="true">✧</div>
+
+      <!-- ToDo -->
+      <section class="todo-section">
+
+        <h2 class="section-heading">
+          <span aria-hidden="true">✦</span>
+          Today's ToDo
+          <span aria-hidden="true">✦</span>
+        </h2>
+
+        <form class="input-area" id="todoForm">
+          <input
+            type="text"
+            id="todoInput"
+            placeholder="Write your task here..."
+            aria-label="追加するタスク"
+            autocomplete="off"
+          >
+
+          <button class="add-button" type="submit">
+            ADD ✧
+          </button>
+        </form>
+
+        <ul id="todoList"></ul>
+
+        <p class="empty-message" id="emptyMessage">
+          ✧ Nothing to do yet... ✧
+        </p>
+
+        <p class="task-count" id="taskCount"></p>
+      </section>
+
+      <div class="bottom-decoration" aria-hidden="true">
+        ✧ ☆ ♡ ✦ ☆ ✧
+      </div>
+
+      <p class="footer-text">
+        MAKE EVERY DAY SPECIAL
+      </p>
+
+    </div>
+  </main>
+
+  <script>
+    /* ==================================
+       HTML要素の取得
+    ================================== */
+    const todoForm = document.getElementById("todoForm");
+    const todoInput = document.getElementById("todoInput");
+    const todoList = document.getElementById("todoList");
+    const emptyMessage = document.getElementById("emptyMessage");
+    const taskCount = document.getElementById("taskCount");
+
+    const monthTitle = document.getElementById("monthTitle");
+    const calendarDays = document.getElementById("calendarDays");
+    const selectedDateText = document.getElementById("selectedDate");
+
+    const prevMonthButton = document.getElementById("prevMonth");
+    const nextMonthButton = document.getElementById("nextMonth");
+
+    /* ==================================
+       日付の設定
+    ================================== */
+    const today = new Date();
+
+    let currentYear = today.getFullYear();
+    let currentMonth = today.getMonth();
+
+    let selectedDate = formatDate(today);
+
+    /* ==================================
+       日付を YYYY-MM-DD にする
+    ================================== */
+    function formatDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+
+      return `${year}-${month}-${day}`;
+    }
+
+    /* ==================================
+       保存データの読み込み
+    ================================== */
+    let todos = [];
+
+    try {
+      const savedTodos = localStorage.getItem("myTodos");
+
+      if (savedTodos) {
+        const parsedTodos = JSON.parse(savedTodos);
+
+        if (Array.isArray(parsedTodos)) {
+          todos = parsedTodos.map((todo, index) => ({
+            id: todo.id ?? Date.now() + index,
+            text: String(todo.text ?? ""),
+            completed: Boolean(todo.completed),
+            date: todo.date || selectedDate
+          }));
+        }
+      }
+    } catch (error) {
+      console.error("ToDoデータを読み込めませんでした。", error);
+      todos = [];
+    }
+
+    /* ==================================
+       データを保存する
+    ================================== */
+    function saveTodos() {
+      try {
+        localStorage.setItem("myTodos", JSON.stringify(todos));
+      } catch (error) {
+        console.error("ToDoデータを保存できませんでした。", error);
+        alert("データを保存できませんでした。ブラウザの設定を確認してください。");
+      }
+    }
+
+    /* ==================================
+       タスクを追加する
+    ================================== */
+    todoForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const text = todoInput.value.trim();
+
+      if (text === "") {
+        todoInput.focus();
+        return;
+      }
+
+      const newTodo = {
+        id: Date.now() + Math.random(),
+        text: text,
+        completed: false,
+        date: selectedDate
+      };
+
+      todos.push(newTodo);
+
+      saveTodos();
+      renderTodos();
+      renderCalendar();
+
+      todoInput.value = "";
+      todoInput.focus();
+    });
+
+    /* ==================================
+       タスクの完了・削除
+    ================================== */
+    function toggleTodo(id, checked) {
+      todos = todos.map(todo => {
+        if (todo.id === id) {
+          return {
+            ...todo,
+            completed: checked
+          };
+        }
+
+        return todo;
+      });
+
+      saveTodos();
+      renderTodos();
+    }
+
+    function deleteTodo(id) {
+      todos = todos.filter(todo => todo.id !== id);
+
+      saveTodos();
+      renderTodos();
+      renderCalendar();
+    }
+
+    /* ==================================
+       選択した日のタスクを表示
+    ================================== */
+    function renderTodos() {
+      todoList.replaceChildren();
+
+      const todaysTodos = todos.filter(
+        todo => todo.date === selectedDate
+      );
+
+      emptyMessage.style.display =
+        todaysTodos.length === 0 ? "block" : "none";
+
+      todaysTodos.forEach(todo => {
+        const li = document.createElement("li");
+        li.className = "todo-item";
+
+        if (todo.completed) {
+          li.classList.add("completed");
+        }
+
+        // チェックボックス
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "todo-checkbox";
+        checkbox.checked = todo.completed;
+        checkbox.setAttribute(
+          "aria-label",
+          `${todo.text}を完了にする`
+        );
+
+        checkbox.addEventListener("change", function() {
+          toggleTodo(todo.id, checkbox.checked);
+        });
+
+        // タスクの文字
+        const text = document.createElement("span");
+        text.className = "todo-text";
+        text.textContent = todo.text;
+
+        // 削除ボタン
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "DELETE";
+        deleteButton.setAttribute(
+          "aria-label",
+          `${todo.text}を削除`
+        );
+
+        deleteButton.addEventListener("click", function() {
+          deleteTodo(todo.id);
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(text);
+        li.appendChild(deleteButton);
+
+        todoList.appendChild(li);
+      });
+
+      // 件数表示
+      if (todaysTodos.length > 0) {
+        const completedCount = todaysTodos.filter(
+          todo => todo.completed
+        ).length;
+
+        taskCount.textContent =
+          `${completedCount} / ${todaysTodos.length} COMPLETED ✧`;
+      } else {
+        taskCount.textContent = "";
+      }
+    }
+
+    /* ==================================
+       カレンダーを表示する
+    ================================== */
+    function renderCalendar() {
+      calendarDays.replaceChildren();
+
+      const firstDay = new Date(
+        currentYear,
+        currentMonth,
+        1
+      ).getDay();
+
+      const lastDate = new Date(
+        currentYear,
+        currentMonth + 1,
+        0
+      ).getDate();
+
+      const todayString = formatDate(today);
+
+      monthTitle.textContent =
+        `${currentYear} / ${String(currentMonth + 1).padStart(2, "0")}`;
+
+      selectedDateText.textContent =
+        `✧ SELECTED : ${selectedDate.replaceAll("-", " / ")} ✧`;
+
+      // 月初までの空白
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("span");
+        empty.className = "calendar-day empty";
+        empty.setAttribute("aria-hidden", "true");
+        calendarDays.appendChild(empty);
+      }
+
+      // 日付ボタン
+      for (let day = 1; day <= lastDate; day++) {
+        const dateString =
+          `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "calendar-day";
+        button.textContent = day;
+
+        button.setAttribute(
+          "aria-label",
+          `${currentYear}年${currentMonth + 1}月${day}日`
+        );
+
+        button.setAttribute(
+          "aria-pressed",
+          dateString === selectedDate ? "true" : "false"
+        );
+
+        if (dateString === todayString) {
+          button.classList.add("today");
+        }
+
+        if (dateString === selectedDate) {
+          button.classList.add("selected");
+        }
+
+        // タスクがある日にマークを付ける
+        const hasTodo = todos.some(
+          todo => todo.date === dateString
+        );
+
+        if (hasTodo) {
+          const mark = document.createElement("span");
+          mark.className = "task-mark";
+          mark.setAttribute("aria-hidden", "true");
+          button.appendChild(mark);
+        }
+
+        // 日付を選択
+        button.addEventListener("click", function() {
+          selectedDate = dateString;
+          renderCalendar();
+          renderTodos();
+        });
+
+        calendarDays.appendChild(button);
+      }
+    }
+
+    /* ==================================
+       月を移動する
+    ================================== */
+    prevMonthButton.addEventListener("click", function() {
+      currentMonth--;
+
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+
+      renderCalendar();
+    });
+
+    nextMonthButton.addEventListener("click", function() {
+      currentMonth++;
+
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+
+      renderCalendar();
+    });
+
+    /* ==================================
+       最初の画面を表示
+    ================================== */
+    renderCalendar();
+    renderTodos();
+
+  </script>
+
+</body>
+</html>
